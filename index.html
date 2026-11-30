@@ -390,7 +390,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
   .projects, .sides { grid-template-columns: 1fr; }
   .projects .project { grid-column: auto; }
   .project.featured { flex-direction: column; }
-  .project.featured .cover { flex-basis: auto; }
+  .project.featured .cover { flex-basis: auto; order: 1; }
   .gallery { gap: 10px; }
 }
 @media (max-width: 560px) {
@@ -625,10 +625,10 @@ main:focus { outline: none; }
           </div>
           <div class="project-body">
             <span class="flag">Featured project</span>
-            <div class="project-meta"><span class="chip">Flutter</span><span class="chip">Firebase</span><span class="chip">Mobile</span></div>
             <h3><a class="project-link" href="https://github.com/nwafawad/campus_incident_reporter" target="_blank" rel="noopener">CampusCare</a></h3>
-            <p>A mobile app for reporting and tracking maintenance and safety issues at ALU's Kigali campus. Students report with photos (anonymously if they want), say "Me too" on issues that affect them, and follow each report's status. Staff triage a queue, and reports left unresolved for 5 days get flagged.</p>
-            <p>I built the report form and staff triage queue, and used Firestore security rules to govern access to incident reports.</p>
+            <p>I built the form ALU students use to report campus issues and the queue staff use to track and resolve them.</p>
+            <p>I used Firestore rules to check staff permissions on the server, so editing a profile can’t grant staff access.</p>
+            <div class="project-meta"><span class="chip">Flutter</span><span class="chip">Firebase</span><span class="chip">Mobile</span></div>
             <details class="case">
               <summary>Read the case study</summary>
               <div class="case-body">
@@ -652,9 +652,10 @@ main:focus { outline: none; }
           <div class="cover c3" aria-hidden="true"><span class="big"><span class="ar" lang="ar">أصالة</span>Asala Hub</span></div>
           <div class="project-body">
             <span class="flag">Featured project</span>
-            <div class="project-meta"><span class="chip">PWA</span><span class="chip">TypeScript</span><span class="chip">IndexedDB</span><span class="chip">Docker</span></div>
             <h3><a class="project-link" href="https://asala-hub.vercel.app" target="_blank" rel="noopener">Asala Hub</a></h3>
-            <p>An offline-first e-learning app for places with weak internet. Educators build courses and grade work, students learn and submit assignments offline, and everything syncs automatically when the connection comes back.</p>
+            <p>I built an offline learning app where students can read lessons and submit assignments even when their connection drops.</p>
+            <p>I used IndexedDB to save offline edits on the device. When the connection returns, the app syncs those edits in order.</p>
+            <div class="project-meta"><span class="chip">PWA</span><span class="chip">TypeScript</span><span class="chip">IndexedDB</span><span class="chip">Docker</span></div>
             <details class="case">
               <summary>Read the case study</summary>
               <div class="case-body">
