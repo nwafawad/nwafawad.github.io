@@ -140,7 +140,8 @@ p { margin: 0; }
 .hello { font-size: clamp(2rem, 5vw, 3.2rem); color: var(--red-ink); line-height: 1.2; text-align: left; }
 .hero h1 {
   font-family: var(--display); font-weight: 900; text-transform: uppercase;
-  font-size: clamp(4rem, 13vw, 10.5rem); line-height: .82; letter-spacing: -.015em;
+  /* Capped by height too, so the intro and buttons stay on the first screen of short laptops */
+  font-size: clamp(4rem, min(13vw, 13vh), 10.5rem); line-height: .82; letter-spacing: -.015em;
   margin-top: .1em;
 }
 .hero h1 .l { display: block; }
@@ -174,6 +175,8 @@ p { margin: 0; }
 .key.hit { transform: scaleY(.92); filter: brightness(1.2); }
 .inst-foot { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; justify-content: space-between; margin-top: 14px; }
 .instrument small { font-family: var(--mono); font-size: .72rem; opacity: .6; }
+/* Touch-only devices have no number keys, so drop the keyboard hint there */
+@media (hover: none) and (pointer: coarse) { .kbd-hint { display: none; } }
 .tune { display: inline-flex; align-items: center; gap: 8px; font: 700 .85rem var(--body); color: var(--on-deep); background: transparent; border: 2px solid var(--on-deep); border-radius: 999px; padding: 7px 14px; cursor: pointer; }
 .tune::before { content: ""; border-left: 9px solid currentColor; border-top: 6px solid transparent; border-bottom: 6px solid transparent; }
 .tune:hover { background: var(--on-deep); color: var(--deep); }
@@ -260,6 +263,35 @@ p { margin: 0; }
 .project.featured .project-body > p { font-size: 1.08rem; }
 .project.featured .role { margin-top: 6px; }
 .flag { font-family: var(--mono); font-size: .74rem; letter-spacing: .14em; text-transform: uppercase; color: var(--red-ink); }
+/* The five smaller cards: three in the first row, two wider ones in the second */
+@media (min-width: 861px) {
+  .project:not(.featured):nth-last-child(-n+2) { grid-column: span 3; }
+  .project:not(.featured):nth-last-child(-n+2) .cover { aspect-ratio: 5 / 2; }
+}
+
+/* Whole card is clickable through the title link; extra links and the case study sit above it */
+.project { position: relative; }
+.project-link { color: inherit; text-decoration: none; }
+.project-link::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+.project .case, .project .role a { position: relative; z-index: 2; }
+.project .role a { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.project .role a:hover { color: var(--nile); }
+@supports selector(:has(a)) {
+  .project-link:focus-visible { outline: none; }
+  .project:has(.project-link:focus-visible) { outline: 3px solid var(--sun); outline-offset: 3px; }
+}
+
+/* Case studies */
+.case { border-top: 2px solid var(--line); padding-top: 12px; }
+.case summary { cursor: pointer; font-weight: 700; list-style: none; display: inline-flex; gap: 10px; align-items: center; }
+.case summary::-webkit-details-marker { display: none; }
+.case summary::before { content: "+"; font-family: var(--mono); display: grid; place-items: center; width: 22px; height: 22px; border: 2px solid currentColor; border-radius: 50%; line-height: 1; }
+.case[open] summary::before { content: "−"; }
+.case summary:hover { color: var(--nile); }
+.case-body { display: grid; gap: 8px; margin-top: 8px; }
+.case h4 { font-family: var(--mono); font-size: .74rem; letter-spacing: .14em; text-transform: uppercase; color: var(--red-ink); margin: 10px 0 0; }
+.case ul { margin: 0; padding-left: 1.1em; color: var(--muted); display: grid; gap: 6px; }
+.project.featured .case p, .project.featured .case li { font-size: 1rem; }
 /* Illustration of the app's report screen, drawn in CSS. One fixed look in both themes. */
 .phone { position: relative; flex: none; width: 172px; display: grid; gap: 8px; padding: 12px 10px 14px; background: #11131C; border-radius: 26px; box-shadow: 10px 10px 0 #0000002e; transform: rotate(4deg); font-family: var(--body); color: #11131C; text-align: left; }
 .ph-bar { width: 44px; height: 5px; border-radius: 3px; background: #ffffff55; justify-self: center; }
@@ -337,9 +369,11 @@ p { margin: 0; }
 .contact-row { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-top: 36px; }
 .email {
   font-family: var(--display); font-weight: 700; font-size: clamp(1.5rem, 4.5vw, 2.6rem);
-  background: var(--wall); color: var(--ink); padding: 10px 22px; border-radius: 999px; user-select: all;
-  overflow-wrap: anywhere; min-width: 0;
+  background: var(--wall); color: var(--ink); padding: 10px 22px; border-radius: 999px;
+  overflow-wrap: anywhere; min-width: 0; text-decoration: none;
+  transition: transform .15s ease, box-shadow .15s ease;
 }
+.email:hover { transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--ink); }
 .btn {
   font: 700 1rem var(--body); border: 2px solid var(--on-color); background: transparent; color: var(--on-color);
   padding: 14px 22px; border-radius: 999px; cursor: pointer; text-decoration: none;
@@ -420,7 +454,7 @@ main:focus { outline: none; }
 }
 .lightbox figure { margin: 0; display: grid; gap: 12px; justify-items: center; max-width: 100%; }
 .lightbox picture { display: block; max-width: 100%; }
-.lightbox img { max-width: min(100%, 640px); max-height: max(40px, calc(100dvh - 152px)); width: auto; height: auto; border-radius: 12px; display: block; }
+.lightbox img { max-width: min(100%, 800px); max-height: max(40px, calc(100dvh - 152px)); width: auto; height: auto; border-radius: 12px; display: block; }
 .lightbox figcaption { color: #fff; font-family: var(--mono); font-size: .82rem; letter-spacing: .06em; text-align: center; }
 .lightbox button {
   position: absolute; border: 0; cursor: pointer; color: #fff; background: #ffffff22; width: 48px; height: 48px;
@@ -516,7 +550,7 @@ main:focus { outline: none; }
 
       <aside class="instrument" aria-labelledby="inst-title">
         <h2 id="inst-title">Play the Sudanese scale</h2>
-        <p>From Wardi to Mahmoud Abdelaziz, Sudanese songs are built on five notes. Tap a key or press 1 to 5 while an instrument button has focus.</p>
+        <p>From Wardi to Mahmoud Abdelaziz, Sudanese songs are built on five notes. Tap a key<span class="kbd-hint"> or press 1 to 5 while an instrument button has focus</span>.</p>
         <div class="keys" role="group" aria-label="Pentatonic keys">
           <button class="key" id="k1" data-f="261.63"><span class="n">1</span>Do</button>
           <button class="key" id="k2" data-f="293.66"><span class="n">2</span>Re</button>
@@ -579,10 +613,10 @@ main:focus { outline: none; }
       </div>
 
       <div class="projects">
-        <a class="project featured" href="https://github.com/nwafawad/campus_incident_reporter" target="_blank" rel="noopener">
-          <div class="cover c1">
+        <article class="project featured">
+          <div class="cover c1" aria-hidden="true">
             <span class="big">Campus<br>Care</span>
-            <div class="phone" aria-hidden="true">
+            <div class="phone">
               <div class="ph-bar"></div>
               <div class="ph-card"><b>Broken light</b><span>Library · Maintenance</span><i class="ph-chip">Urgent</i></div>
               <ol class="ph-steps"><li class="done">Submitted</li><li class="done">In progress</li><li>Resolved</li></ol>
@@ -592,67 +626,100 @@ main:focus { outline: none; }
           <div class="project-body">
             <span class="flag">Featured project</span>
             <div class="project-meta"><span class="chip">Flutter</span><span class="chip">Firebase</span><span class="chip">Mobile</span></div>
-            <h3>CampusCare</h3>
+            <h3><a class="project-link" href="https://github.com/nwafawad/campus_incident_reporter" target="_blank" rel="noopener">CampusCare</a></h3>
             <p>A mobile app for reporting and tracking maintenance and safety issues at ALU's Kigali campus. Students report with photos (anonymously if they want), say "Me too" on issues that affect them, and follow each report's status. Staff triage a queue, and reports left unresolved for 5 days get flagged.</p>
             <p>I built the report form and staff triage queue, and used Firestore security rules to govern access to incident reports.</p>
-            <span class="role">Design + development · View CampusCare on GitHub →</span>
+            <details class="case">
+              <summary>Read the case study</summary>
+              <div class="case-body">
+                <h4>The problem</h4>
+                <p>Maintenance and safety problems on campus, like a broken light or a leaking tap, have to reach the right staff and be followed up. CampusCare gives students one place to report them and staff one queue to work through.</p>
+                <h4>How it works</h4>
+                <p>Students sign in with a verified ALU email and file a report with a category, urgency, campus zone and up to three photos, under their name or anonymously. Staff filter the queue by building and move each report through Submitted, In progress, Resolved or Not actionable. Every change is added to a timeline the reporter can follow.</p>
+                <h4>Decisions that mattered</h4>
+                <ul>
+                  <li>Roles come from the verified email domain and are checked by Firestore security rules on the server, so nobody can make themselves staff by editing their own profile.</li>
+                  <li>"Me too" instead of duplicate reports. One report shows how many people are affected, and each person can only add or remove themselves.</li>
+                  <li>Reporters can edit or delete a report only while it is still Submitted. Once staff pick it up, it stays as it was reported.</li>
+                  <li>Reports not resolved within 5 days are flagged as overdue in the staff queue.</li>
+                </ul>
+              </div>
+            </details>
+            <span class="role">Design + development<span aria-hidden="true"> · View on GitHub →</span></span>
           </div>
-        </a>
-        <a class="project" href="https://github.com/julesineza/mobile_dev_summative_menya" target="_blank" rel="noopener">
+        </article>
+        <article class="project featured">
+          <div class="cover c3" aria-hidden="true"><span class="big"><span class="ar" lang="ar">أصالة</span>Asala Hub</span></div>
+          <div class="project-body">
+            <span class="flag">Featured project</span>
+            <div class="project-meta"><span class="chip">PWA</span><span class="chip">TypeScript</span><span class="chip">IndexedDB</span><span class="chip">Docker</span></div>
+            <h3><a class="project-link" href="https://asala-hub.vercel.app" target="_blank" rel="noopener">Asala Hub</a></h3>
+            <p>An offline-first e-learning app for places with weak internet. Educators build courses and grade work, students learn and submit assignments offline, and everything syncs automatically when the connection comes back.</p>
+            <details class="case">
+              <summary>Read the case study</summary>
+              <div class="case-body">
+                <h4>The problem</h4>
+                <p>Where the internet is weak or patchy, online learning stops every time the connection drops. Asala Hub keeps working offline and catches up when the network returns.</p>
+                <h4>How it works</h4>
+                <p>Educators build courses, modules and assignments, and grade submissions with feedback. Students read materials and complete assignments offline, with autosave. Admins manage users. It installs like an app on Android, iOS and desktop, and works in English and Arabic, with the layout switching to right-to-left.</p>
+                <h4>Decisions that mattered</h4>
+                <ul>
+                  <li>Every change made offline is saved in the browser (IndexedDB) as a timestamped entry in a log. When the connection returns, the log is replayed in order and synced automatically.</li>
+                  <li>The server settles conflicts by keeping the latest change and ignores duplicates, so replaying the same change twice is safe.</li>
+                  <li>A service worker caches the whole app, so it opens with no connection at all.</li>
+                  <li>Sync data is compressed before it is sent, so syncing uses less data.</li>
+                </ul>
+              </div>
+            </details>
+            <span class="role">Full stack · <a href="https://asala-hub.vercel.app" target="_blank" rel="noopener" aria-label="Asala Hub live site">Live site →</a> · <a href="https://github.com/nwafawad/Asala_Hub" target="_blank" rel="noopener" aria-label="Asala Hub code on GitHub">Code →</a></span>
+          </div>
+        </article>
+        <article class="project">
           <div class="cover c6" aria-hidden="true"><span class="big">Menya</span></div>
           <div class="project-body">
             <div class="project-meta"><span class="chip">Flutter</span><span class="chip">Dart</span><span class="chip">Firestore</span></div>
-            <h3>Menya</h3>
+            <h3><a class="project-link" href="https://github.com/julesineza/mobile_dev_summative_menya" target="_blank" rel="noopener">Menya</a></h3>
             <p>A team-built Android app that helps primary school teachers run quick reading and maths assessments and plan follow-up support.</p>
             <p>I built the searchable student roster, student profiles with assessment results, and the class progress view. I also scoped student queries by school and added unit and widget tests.</p>
-            <span class="role">Flutter development · View Menya on GitHub →</span>
+            <span class="role">Flutter development<span aria-hidden="true"> · View on GitHub →</span></span>
           </div>
-        </a>
-        <a class="project" href="https://asala-hub.vercel.app" target="_blank" rel="noopener">
-          <div class="cover c3"><span class="big"><span class="ar" lang="ar">أصالة</span>Asala Hub</span></div>
-          <div class="project-body">
-            <div class="project-meta"><span class="chip">PWA</span><span class="chip">TypeScript</span><span class="chip">IndexedDB</span><span class="chip">Docker</span></div>
-            <h3>Asala Hub</h3>
-            <p>An offline-first e-learning app for places with weak internet. Educators build courses and grade work, students learn and submit assignments offline, and everything syncs automatically when the connection comes back.</p>
-            <span class="role">Full stack · Live site →</span>
-          </div>
-        </a>
-        <a class="project" href="https://github.com/nwafawad/storycast" target="_blank" rel="noopener">
-          <div class="cover c2"><span class="big">Story<br>Cast</span></div>
+        </article>
+        <article class="project">
+          <div class="cover c2" aria-hidden="true"><span class="big">Story<br>Cast</span></div>
           <div class="project-body">
             <div class="project-meta"><span class="chip">HTML</span><span class="chip">Sass</span><span class="chip">Accessibility</span></div>
-            <h3>Story Cast</h3>
+            <h3><a class="project-link" href="https://github.com/nwafawad/storycast" target="_blank" rel="noopener">Story Cast</a></h3>
             <p>A media microsite about Sudanese culture, music and landscapes, told through audio, live performances and photography. Every recording comes with a transcript, so anyone can follow it.</p>
-            <span class="role">Design + front end · View code →</span>
+            <span class="role">Design + front end<span aria-hidden="true"> · View code →</span></span>
           </div>
-        </a>
-        <a class="project" href="https://github.com/nwafawad/himma" target="_blank" rel="noopener">
-          <div class="cover c4"><span class="big"><span class="ar" lang="ar">همّة</span>Momentum</span></div>
+        </article>
+        <article class="project">
+          <div class="cover c4" aria-hidden="true"><span class="big"><span class="ar" lang="ar">همّة</span>Momentum</span></div>
           <div class="project-body">
             <div class="project-meta"><span class="chip">Next.js</span><span class="chip">Express</span><span class="chip">PostgreSQL</span><span class="chip">Gemini AI</span></div>
-            <h3>Momentum (Himma)</h3>
+            <h3><a class="project-link" href="https://github.com/nwafawad/himma" target="_blank" rel="noopener">Momentum (Himma)</a></h3>
             <p>A learning insight platform that turns what you read, watch and study into clear skill paths, with AI insights that show your progress and the gaps in what you know.</p>
-            <span class="role">Product + full stack · View code →</span>
+            <span class="role">Product + full stack<span aria-hidden="true"> · View code →</span></span>
           </div>
-        </a>
-        <a class="project" href="https://github.com/nwafawad/CLIENT_APPLICATION-Elevanda-Ventures" target="_blank" rel="noopener">
-          <div class="cover c5"><span class="big">Elevanda<br>Schools</span></div>
+        </article>
+        <article class="project">
+          <div class="cover c5" aria-hidden="true"><span class="big">Elevanda<br>Schools</span></div>
           <div class="project-body">
             <div class="project-meta"><span class="chip">React</span><span class="chip">Node.js</span><span class="chip">MongoDB</span><span class="chip">Security</span></div>
-            <h3>Elevanda Ventures</h3>
+            <h3><a class="project-link" href="https://github.com/nwafawad/CLIENT_APPLICATION-Elevanda-Ventures" target="_blank" rel="noopener">Elevanda Ventures</a></h3>
             <p>A school management system for parents and students in Kigali, with a client portal and an admin portal. Families pay and track school fees and see grades, attendance and timetables. Each device has to be approved by an admin before it can sign in.</p>
-            <span class="role">Internship · Full stack · View code →</span>
+            <span class="role">Internship · Full stack<span aria-hidden="true"> · View code →</span></span>
           </div>
-        </a>
-        <a class="project" href="https://nwafawad.github.io/taste_of_africa_website_project/" target="_blank" rel="noopener">
-          <div class="cover c6"><span class="big">Taste of<br>Africa</span></div>
+        </article>
+        <article class="project">
+          <div class="cover c6" aria-hidden="true"><span class="big">Taste of<br>Africa</span></div>
           <div class="project-body">
             <div class="project-meta"><span class="chip">HTML</span><span class="chip">CSS</span><span class="chip">Web design</span></div>
-            <h3>Taste of Africa</h3>
+            <h3><a class="project-link" href="https://nwafawad.github.io/taste_of_africa_website_project/" target="_blank" rel="noopener">Taste of Africa</a></h3>
             <p>A multi-page website celebrating the food of East, North and West Africa, with recipes, culinary regions and the stories behind the dishes.</p>
-            <span class="role">Design + front end · Live site →</span>
+            <span class="role">Design + front end · <a href="https://nwafawad.github.io/taste_of_africa_website_project/" target="_blank" rel="noopener" aria-label="Taste of Africa live site">Live site →</a> · <a href="https://github.com/nwafawad/taste_of_africa_website_project" target="_blank" rel="noopener" aria-label="Taste of Africa code on GitHub">Code →</a></span>
           </div>
-        </a>
+        </article>
       </div>
     </div>
   </section>
@@ -768,7 +835,7 @@ main:focus { outline: none; }
       <h2 class="h2"><span class="ar" lang="ar">لنتواصل</span>Let's make<br>something <em>loud.</em></h2>
       <p style="max-width:48ch;margin-top:20px;font-size:1.15rem">Open to work on-site, hybrid or remote: software and product roles, internships, freelance design and dev, and creative collaborations. I also volunteer for arts and culture, education and tech causes. Write to me in English or Arabic.</p>
       <div class="contact-row">
-        <span class="email" id="email">nwafawad49@gmail.com</span>
+        <a class="email" id="email" href="mailto:nwafawad49@gmail.com">nwafawad49@gmail.com</a>
         <button class="btn" id="copy" type="button">Copy email</button>
         <a class="btn" href="Nawaf_Ahmed_CV.pdf" target="_blank" rel="noopener">View CV (PDF)</a>
       </div>
@@ -926,7 +993,7 @@ main:focus { outline: none; }
   const lb = document.getElementById("lightbox");
   const lbImg = lb.querySelector("img"), lbCap = lb.querySelector("figcaption");
   const lbSource = lb.querySelector("source");
-  const lbSizes = "min(640px, calc(100vw - 32px), max(32px, calc((100vh - 152px) * 0.8)))";
+  const lbSizes = "min(800px, calc(100vw - 32px), max(32px, calc((100vh - 152px) * 0.8)))";
   lbSource.sizes = lbImg.sizes = lbSizes;
   const shots = [...document.querySelectorAll(".gallery .shot")];
   let lbIndex = 0, lbOpener = null;
